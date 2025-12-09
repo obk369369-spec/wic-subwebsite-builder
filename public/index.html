@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>12번 도구 · 서브 웹사이트 제작 도구 · WIC 자동화 시스템2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-main: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-muted: #eef2f7;
+      --border-soft: #d7dde8;
+      --accent: #2f6fed;
+      --accent-soft: #e1e8ff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --shadow-soft: 0 8px 18px rgba(15, 23, 42, 0.12);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header.app-header {
+      margin-bottom: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-muted);
+      color: var(--text-muted);
+      border: 1px solid #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge.accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(59, 130, 246, 0.2);
+    }
+
+    header.app-header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header.app-header p {
+      margin: 2px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .layout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .card h2 span.step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card p.desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      flex: 1 1 140px;
+      min-width: 140px;
+    }
+
+    .field.full {
+      flex-basis: 100%;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .field label span.req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      outline: none;
+      background-color: #f9fafb;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      font-family: var(--font-main);
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea {
+      min-height: 80px;
+      max-height: 260px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+    }
+
+    .hint strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.6), transparent);
+      margin: 10px 0 12px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      color: var(--text-muted);
+    }
+
+    .section-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 6px 0 4px;
+      max-height: 170px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .section-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background-color: #f9fafb;
+      padding: 5px 8px;
+      font-size: 12px;
+      gap: 6px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-type {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: var(--accent);
+      color: #ffffff;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease, transform 0.05s ease, border-color 0.12s ease;
+    }
+
+    button.btn.secondary {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.7);
+    }
+
+    button.btn.ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      border-color: rgba(148, 163, 184, 0.4);
+      font-weight: 500;
+    }
+
+    button.btn.small {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    button.btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    button.btn:not(:disabled):hover {
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      transform: translateY(-0.5px);
+    }
+
+    button.btn.secondary:not(:disabled):hover {
+      background-color: #f9fafb;
+      box-shadow: 0 3px 10px rgba(148, 163, 184, 0.35);
+    }
+
+    button.btn.ghost:not(:disabled):hover {
+      background-color: rgba(148, 163, 184, 0.08);
+      box-shadow: none;
+    }
+
+    .preview-card {
+      background: radial-gradient(circle at top left, #e0edff, #ffffff);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 14px 13px 15px;
+      min-height: 220px;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .preview-toolbar span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .preview-window {
+      border-radius: 10px;
+      background-color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .preview-topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: linear-gradient(to right, #111827, #1f2937);
+      color: #e5e7eb;
+    }
+
+    .traffic-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .traffic-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #4b5563;
+    }
+
+    .traffic-dot.red {
+      background-color: #f97373;
+    }
+    .traffic-dot.yellow {
+      background-color: #facc15;
+    }
+    .traffic-dot.green {
+      background-color: #22c55e;
+    }
+
+    .preview-url {
+      flex: 1;
+      background-color: #111827;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: #9ca3af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-body {
+      padding: 10px 12px 12px;
+      background: linear-gradient(to bottom, #ffffff, #eef2ff);
+    }
+
+    .preview-site-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .preview-site-subtitle {
+      font-size: 11px;
+      color: #4b5563;
+      margin-bottom: 10px;
+    }
+
+    .preview-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .preview-nav-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      font-size: 11px;
+      background-color: rgba(255, 255, 255, 0.92);
+    }
+
+    .preview-section {
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background-color: rgba(255, 255, 255, 0.94);
+      padding: 8px 9px;
+      margin-top: 8px;
+    }
+
+    .preview-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preview-section-body {
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.45;
+    }
+
+    .preview-section-body ul {
+      padding-left: 16px;
+      margin: 3px 0;
+    }
+
+    .preview-section-body li {
+      margin-bottom: 2px;
+    }
+
+    .preview-footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.7);
+      font-size: 10px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preview-footer strong {
+      color: #4b5563;
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 180px;
+      max-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      white-space: pre;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background-color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-pill.ok {
+      border-color: rgba(22, 163, 74, 0.5);
+      color: var(--success);
+      background-color: #ecfdf3;
+    }
+
+    .status-pill.warn {
+      border-color: rgba(234, 179, 8, 0.7);
+      color: #a16207;
+      background-color: #fefce8;
+    }
+
+    .status-pill.error {
+      border-color: rgba(220, 38, 38, 0.7);
+      color: var(--danger);
+      background-color: #fef2f2;
+    }
+
+    .status-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: currentColor;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="badge-row">
+        <span class="badge accent">12번 도구 · 서브 웹사이트 제작 도구</span>
+        <span class="badge">WIC 서브 사이트 · 랜딩 페이지 제작 모듈</span>
+        <span class="badge">Local-only</span>
+        <span class="badge">Safe DOM</span>
+        <span class="badge">v1.0</span>
+      </div>
+      <h1>WIC 서브 웹사이트 제작 도구</h1>
+      <p>보고서 판매용·프로모션용 서브 웹사이트를 화면에서 바로 설계하고, 완성된 HTML 파일을 내려받는 모듈입니다.</p>
+      <p>※ 이 화면에 보이는 것만 동작합니다. (저장: 브라우저 localStorage · 서버 통신 없음)</p>
+    </header>
+
+    <div class="layout-grid">
+      <!-- 왼쪽: 설정 및 섹션 구성 -->
+      <section class="card">
+        <h2><span class="step">①</span> 사이트 기본 설정</h2>
+        <p class="desc">서브 웹사이트의 제목, 설명, 색상, 하단 정보 등을 먼저 정리합니다. 기본 정보는 나중에 언제든 수정할 수 있습니다.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="siteId">사이트 ID (내부용)<span class="req">*</span></label>
+            <input id="siteId" type="text" placeholder="예: wic-subsite-01" />
+            <small>파일 이름과 URL 미리보기 등에만 사용됩니다.</small>
+          </div>
+          <div class="field">
+            <label for="siteLanguage">언어</label>
+            <select id="siteLanguage">
+              <option value="ko">한국어</option>
+              <option value="en">영어</option>
+              <option value="ja">일본어</option>
+            </select>
+            <small>서브 웹사이트의 주요 언어를 표시용으로만 사용합니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="siteTitle">사이트 제목<span class="req">*</span></label>
+            <input id="siteTitle" type="text" placeholder="예: 불소계 가스 시장 · WIC 특화 서브 사이트" />
+            <small>브라우저 탭 제목과 상단 헤더 제목으로 사용됩니다.</small>
+          </div>
+          <div class="field">
+            <label for="siteSubtitle">한 줄 설명</label>
+            <input id="siteSubtitle" type="text" placeholder="예: 후지경제·Global Insight Services 보고서를 한 눈에" />
+            <small>상단 헤더 아래 작은 설명으로 표시됩니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="themeColor">메인 색상</label>
+            <select id="themeColor">
+              <option value="blue">WIC Blue (기본)</option>
+              <option value="indigo">Indigo</option>
+              <option value="emerald">Emerald</option>
+              <option value="amber">Amber</option>
+              <option value="slate">Slate</option>
+            </select>
+            <small>헤더와 버튼의 주요 색상에 반영됩니다.</small>
+          </div>
+          <div class="field">
+            <label for="layoutStyle">레이아웃 스타일</label>
+            <select id="layoutStyle">
+              <option value="single">단일 스크롤 페이지</option>
+              <option value="sections">섹션 구분형</option>
+            </select>
+            <small>내비게이션과 섹션 표시 방식에만 영향을 줍니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field full">
+            <label for="footerNote">하단 안내 문구</label>
+            <input id="footerNote" type="text" placeholder="예: 본 페이지는 월드산업정보센터(WIC)에서 제공하는 안내용 서브 웹사이트입니다." />
+            <small>페이지 맨 아래 작은 안내 문구로 사용됩니다.</small>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2><span class="step">②</span> 메뉴·섹션 구성</h2>
+        <p class="desc">섹션별 제목과 내용을 입력하면, 오른쪽에서 미리보기를 즉시 확인할 수 있습니다. 한 섹션만 잘 만들어도 다른 섹션은 복사해서 재사용 가능합니다.</p>
+
+        <div class="field-row">
+          <div class="field full">
+            <label for="navLabelInput">메뉴 이름 (내비게이션)</label>
+            <input id="navLabelInput" type="text" placeholder="예: 개요 / 주요 보고서 / 문의" />
+            <small>섹션 제목과 다르게 표시하고 싶을 때 사용합니다. 비워두면 섹션 제목이 메뉴 이름으로 사용됩니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sectionTitleInput">섹션 제목<span class="req">*</span></label>
+            <input id="sectionTitleInput" type="text" placeholder="예: SK 스페셜티 · 불소계 가스 시장 개요" />
+            <small>프리뷰와 내비게이션에 표시되는 제목입니다.</small>
+          </div>
+          <div class="field">
+            <label for="sectionTypeInput">섹션 유형</label>
+            <select id="sectionTypeInput">
+              <option value="text">텍스트 설명</option>
+              <option value="list">리스트 설명</option>
+              <option value="highlight">강조 박스</option>
+            </select>
+            <small>텍스트 / 리스트 / 강조형 중 선택합니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field full">
+            <label for="sectionBodyInput">섹션 내용<span class="req">*</span></label>
+            <textarea id="sectionBodyInput" placeholder="예:
+· SK 스페셜티가 속한 불소계 가스 시장 개요
+· 주요 응용 분야: 반도체 공정, 가스 소재
+· 후지경제·Global Insight Services 보고서 주요 인사이트 정리"></textarea>
+            <small>리스트 유형일 경우, 한 줄이 하나의 항목이 됩니다. 일반 텍스트도 줄바꿈은 그대로 유지됩니다.</small>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <button class="btn" id="addSectionBtn" type="button">현재 섹션 추가/업데이트</button>
+          </div>
+          <div class="field" style="display:flex;justify-content:flex-end;gap:6px;">
+            <button class="btn secondary small" id="clearSectionFormBtn" type="button">입력 값 비우기</button>
+            <button class="btn ghost small" id="resetSectionsBtn" type="button">섹션 전체 초기화</button>
+          </div>
+        </div>
+
+        <p class="hint"><strong>Tip</strong> 섹션 하나를 먼저 만들고, 아래 목록에서 복사·편집하여 다른 섹션으로 확장하면 작업 시간을 줄일 수 있습니다.</p>
+
+        <div class="section-list" id="sectionList">
+          <!-- 섹션 목록이 여기에 표시됩니다. -->
+        </div>
+
+        <p class="hint">섹션을 클릭하면 위 입력 칸에 다시 불러와서 수정할 수 있습니다.</p>
+      </section>
+
+      <!-- 오른쪽: 미리보기 & 코드 출력 -->
+      <section class="card">
+        <h2><span class="step">③</span> 미리보기</h2>
+        <p class="desc">현재 설정을 기준으로 완성된 서브 웹사이트의 모습을 간단히 확인합니다. 실제 HTML 파일도 아래에서 바로 생성할 수 있습니다.</p>
+
+        <div class="preview-card">
+          <div class="preview-toolbar">
+            <span>실시간 미리보기 · 로컬 전용</span>
+            <button class="btn small secondary" type="button" id="refreshPreviewBtn">미리보기 새로고침</button>
+          </div>
+          <div class="preview-window" id="previewWindow">
+            <div class="preview-topbar">
+              <div class="traffic-dots">
+                <span class="traffic-dot red"></span>
+                <span class="traffic-dot yellow"></span>
+                <span class="traffic-dot green"></span>
+              </div>
+              <div class="preview-url" id="previewUrl">https://subsite.example.com</div>
+            </div>
+            <div class="preview-body" id="previewBody">
+              <div class="preview-site-title">서브 사이트 제목을 입력해 주세요.</div>
+              <div class="preview-site-subtitle">한 줄 설명을 입력하면 이곳에 표시됩니다.</div>
+              <div class="preview-nav" id="previewNav">
+                <!-- 메뉴가 여기에 표시됩니다. -->
+              </div>
+              <div id="previewSections">
+                <!-- 섹션들이 여기에 표시됩니다. -->
+                <div class="preview-section">
+                  <div class="preview-section-title">샘플 섹션</div>
+                  <div class="preview-section-body">
+                    서브 웹사이트의 구성을 설정하면, 이곳에 실제와 비슷한 형태로 미리보기가 표시됩니다.
+                  </div>
+                </div>
+              </div>
+              <div class="preview-footer" id="previewFooter">
+                <span><strong>언어:</strong> 한국어 (표시용)</span>
+                <span>© 월드산업정보센터(WIC) · 서브 웹사이트 예시</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2><span class="step">④</span> HTML 코드 생성 & 저장</h2>
+        <p class="desc">현재 설정을 기준으로 HTML 단일 파일을 생성합니다. 파일로 내려받거나, 다른 편집기에서 수정할 수 있도록 클립보드 복사도 지원합니다.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <button class="btn" id="generateCodeBtn" type="button">HTML 코드 생성</button>
+          </div>
+          <div class="field" style="display:flex;justify-content:flex-end;gap:6px;">
+            <button class="btn secondary small" id="copyCodeBtn" type="button" disabled>코드 클립보드 복사</button>
+            <button class="btn secondary small" id="downloadCodeBtn" type="button" disabled>HTML 파일 다운로드</button>
+          </div>
+        </div>
+
+        <textarea id="exportCodeArea" class="code-area" readonly placeholder="※ [HTML 코드 생성] 버튼을 누르면 이곳에 index.html 전체 코드가 생성됩니다."></textarea>
+
+        <div class="status-bar">
+          <div class="status-pill" id="saveStatus">
+            <span class="status-pill-dot"></span>
+            <span>저장 상태: -</span>
+          </div>
+          <div class="status-pill ok" id="validationStatus">
+            <span class="status-pill-dot"></span>
+            <span>기본 설정 점검 대기 중</span>
+          </div>
+        </div>
+
+        <p class="hint">
+          이 도구는 <strong>브라우저 localStorage</strong>만 사용합니다. 같은 브라우저에서 다시 열면 최근 설정이 자동으로 복원됩니다.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "wic_tool_12_subsite_builder_v1";
+
+      /**
+       * 상태 기본값
+       */
+      var defaultState = {
+        siteId: "",
+        siteLanguage: "ko",
+        siteTitle: "",
+        siteSubtitle: "",
+        themeColor: "blue",
+        layoutStyle: "single",
+        footerNote: "",
+        sections: [],
+        lastSavedAt: null
+      };
+
+      var state = JSON.parse(JSON.stringify(defaultState));
+      var editingSectionIndex = null;
+
+      /**
+       * DOM 요소 참조
+       */
+      var siteIdInput = document.getElementById("siteId");
+      var siteLanguageSelect = document.getElementById("siteLanguage");
+      var siteTitleInput = document.getElementById("siteTitle");
+      var siteSubtitleInput = document.getElementById("siteSubtitle");
+      var themeColorSelect = document.getElementById("themeColor");
+      var layoutStyleSelect = document.getElementById("layoutStyle");
+      var footerNoteInput = document.getElementById("footerNote");
+
+      var navLabelInput = document.getElementById("navLabelInput");
+      var sectionTitleInput = document.getElementById("sectionTitleInput");
+      var sectionTypeInput = document.getElementById("sectionTypeInput");
+      var sectionBodyInput = document.getElementById("sectionBodyInput");
+
+      var sectionList = document.getElementById("sectionList");
+      var addSectionBtn = document.getElementById("addSectionBtn");
+      var clearSectionFormBtn = document.getElementById("clearSectionFormBtn");
+      var resetSectionsBtn = document.getElementById("resetSectionsBtn");
+
+      var previewUrlEl = document.getElementById("previewUrl");
+      var previewBodyEl = document.getElementById("previewBody");
+      var previewNavEl = document.getElementById("previewNav");
+      var previewSectionsEl = document.getElementById("previewSections");
+      var previewFooterEl = document.getElementById("previewFooter");
+      var refreshPreviewBtn = document.getElementById("refreshPreviewBtn");
+
+      var generateCodeBtn = document.getElementById("generateCodeBtn");
+      var copyCodeBtn = document.getElementById("copyCodeBtn");
+      var downloadCodeBtn = document.getElementById("downloadCodeBtn");
+      var exportCodeArea = document.getElementById("exportCodeArea");
+
+      var saveStatusEl = document.getElementById("saveStatus");
+      var validationStatusEl = document.getElementById("validationStatus");
+
+      /**
+       * 유틸 함수
+       */
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function nowTimeString() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mm = String(d.getMinutes()).padStart(2, "0");
+        var ss = String(d.getSeconds()).padStart(2, "0");
+        return hh + ":" + mm + ":" + ss;
+      }
+
+      function setStatusSave(text, type) {
+        var pill = saveStatusEl;
+        var dot = pill.querySelector(".status-pill-dot");
+        var span = pill.querySelector("span:nth-child(2)");
+        span.textContent = "저장 상태: " + text;
+
+        pill.className = "status-pill";
+        if (type === "ok") {
+          pill.classList.add("ok");
+        } else if (type === "warn") {
+          pill.classList.add("warn");
+        } else if (type === "error") {
+          pill.classList.add("error");
+        }
+        if (dot) {
+          // 색상은 className에 따라 currentColor 사용
+        }
+      }
+
+      function setStatusValidation(text, type) {
+        var pill = validationStatusEl;
+        var dot = pill.querySelector(".status-pill-dot");
+        var span = pill.querySelector("span:nth-child(2)");
+        span.textContent = text;
+
+        pill.className = "status-pill";
+        pill.classList.add(type === "ok" ? "ok" :
+          type === "warn" ? "warn" : "error");
+        if (dot) {
+          // 색상은 className에 따라 currentColor 사용
+        }
+      }
+
+      function sanitizeString(str) {
+        if (typeof str !== "string") return "";
+        return str.replace(/\u0000/g, "");
+      }
+
+      function getThemeColors(themeKey) {
+        if (themeKey === "indigo") {
+          return {
+            headerStart: "#4338ca",
+            headerEnd: "#3730a3",
+            buttonBg: "#4f46e5"
+          };
+        }
+        if (themeKey === "emerald") {
+          return {
+            headerStart: "#059669",
+            headerEnd: "#047857",
+            buttonBg: "#10b981"
+          };
+        }
+        if (themeKey === "amber") {
+          return {
+            headerStart: "#d97706",
+            headerEnd: "#b45309",
+            buttonBg: "#f59e0b"
+          };
+        }
+        if (themeKey === "slate") {
+          return {
+            headerStart: "#0f172a",
+            headerEnd: "#1e293b",
+            buttonBg: "#334155"
+          };
+        }
+        // blue 기본
+        return {
+          headerStart: "#2563eb",
+          headerEnd: "#1d4ed8",
+          buttonBg: "#2563eb"
+        };
+      }
+
+      function formatLanguageLabel(lang) {
+        if (lang === "en") return "영어";
+        if (lang === "ja") return "일본어";
+        return "한국어";
+      }
+
+      function buildPreviewUrl(siteId) {
+        var trimmed = (siteId || "").trim();
+        if (!trimmed) return "https://subsite.example.com";
+        return "https://" + trimmed + ".wic-subsite.local-preview";
+      }
+
+      /**
+       * 상태 로드/저장
+       */
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = deepClone(defaultState);
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          state = Object.assign({}, deepClone(defaultState), parsed || {});
+        } catch (e) {
+          state = deepClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          state.lastSavedAt = nowTimeString();
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setStatusSave("자동 저장 완료 · " + state.lastSavedAt, "ok");
+        } catch (e) {
+          setStatusSave("저장 실패 (localStorage 사용 불가)", "error");
+        }
+      }
+
+      /**
+       * 폼에 상태 반영
+       */
+      function applyStateToForm() {
+        siteIdInput.value = state.siteId || "";
+        siteLanguageSelect.value = state.siteLanguage || "ko";
+        siteTitleInput.value = state.siteTitle || "";
+        siteSubtitleInput.value = state.siteSubtitle || "";
+        themeColorSelect.value = state.themeColor || "blue";
+        layoutStyleSelect.value = state.layoutStyle || "single";
+        footerNoteInput.value = state.footerNote || "";
+        renderSectionList();
+        updatePreview();
+        if (state.lastSavedAt) {
+          setStatusSave("자동 저장 완료 · " + state.lastSavedAt, "ok");
+        } else {
+          setStatusSave("초기 상태", "warn");
+        }
+        validateBasics();
+      }
+
+      function syncFormToState() {
+        state.siteId = sanitizeString(siteIdInput.value);
+        state.siteLanguage = siteLanguageSelect.value || "ko";
+        state.siteTitle = sanitizeString(siteTitleInput.value);
+        state.siteSubtitle = sanitizeString(siteSubtitleInput.value);
+        state.themeColor = themeColorSelect.value || "blue";
+        state.layoutStyle = layoutStyleSelect.value || "single";
+        state.footerNote = sanitizeString(footerNoteInput.value);
+      }
+
+      /**
+       * 폼 변경 이벤트
+       */
+      function attachFormListeners() {
+        [siteIdInput, siteLanguageSelect, siteTitleInput, siteSubtitleInput,
+          themeColorSelect, layoutStyleSelect, footerNoteInput
+        ].forEach(function (el) {
+          el.addEventListener("input", handleFormChange);
+          el.addEventListener("change", handleFormChange);
+        });
+
+        addSectionBtn.addEventListener("click", handleAddOrUpdateSection);
+        clearSectionFormBtn.addEventListener("click", clearSectionForm);
+        resetSectionsBtn.addEventListener("click", resetSections);
+
+        refreshPreviewBtn.addEventListener("click", function () {
+          syncFormToState();
+          updatePreview();
+        });
+
+        generateCodeBtn.addEventListener("click", handleGenerateCode);
+        copyCodeBtn.addEventListener("click", handleCopyCode);
+        downloadCodeBtn.addEventListener("click", handleDownloadCode);
+      }
+
+      function handleFormChange() {
+        syncFormToState();
+        saveState();
+        updatePreview();
+        validateBasics();
+      }
+
+      /**
+       * 섹션 관련
+       */
+      function handleAddOrUpdateSection() {
+        var title = sanitizeString(sectionTitleInput.value || "");
+        var body = sanitizeString(sectionBodyInput.value || "");
+        var type = sectionTypeInput.value || "text";
+        var navLabel = sanitizeString(navLabelInput.value || "");
+
+        if (!title.trim() || !body.trim()) {
+          setStatusValidation("섹션 제목과 내용을 입력해야 섹션이 추가됩니다.", "warn");
+          return;
+        }
+
+        var sectionObj = {
+          title: title.trim(),
+          body: body,
+          type: type,
+          navLabel: navLabel.trim()
+        };
+
+        if (editingSectionIndex != null &&
+          editingSectionIndex >= 0 &&
+          editingSectionIndex < state.sections.length) {
+          state.sections[editingSectionIndex] = sectionObj;
+        } else {
+          state.sections.push(sectionObj);
+        }
+
+        editingSectionIndex = null;
+        renderSectionList();
+        saveState();
+        updatePreview();
+        clearSectionForm(true);
+        validateBasics();
+      }
+
+      function clearSectionForm(keepStatus) {
+        navLabelInput.value = "";
+        sectionTitleInput.value = "";
+        sectionTypeInput.value = "text";
+        sectionBodyInput.value = "";
+        editingSectionIndex = null;
+        if (!keepStatus) {
+          setStatusValidation("섹션 입력 값이 초기화되었습니다.", "warn");
+        }
+      }
+
+      function resetSections() {
+        state.sections = [];
+        editingSectionIndex = null;
+        renderSectionList();
+        saveState();
+        updatePreview();
+        setStatusValidation("모든 섹션이 초기화되었습니다.", "warn");
+      }
+
+      function renderSectionList() {
+        while (sectionList.firstChild) {
+          sectionList.removeChild(sectionList.firstChild);
+        }
+
+        if (!state.sections || !state.sections.length) {
+          var empty = document.createElement("div");
+          empty.className = "hint";
+          empty.textContent = "아직 섹션이 없습니다. 위 입력 칸에 내용을 적고 [현재 섹션 추가/업데이트]를 눌러 첫 섹션을 등록하세요.";
+          sectionList.appendChild(empty);
+          return;
+        }
+
+        state.sections.forEach(function (sec, idx) {
+          var item = document.createElement("div");
+          item.className = "section-item";
+
+          var left = document.createElement("div");
+          left.style.flex = "1 1 auto";
+          left.style.minWidth = "0";
+
+          var titleSpan = document.createElement("div");
+          titleSpan.className = "section-title";
+          titleSpan.textContent = (idx + 1) + ". " + (sec.title || "");
+          left.appendChild(titleSpan);
+
+          var metaSpan = document.createElement("div");
+          metaSpan.style.display = "flex";
+          metaSpan.style.gap = "6px";
+          metaSpan.style.flexWrap = "wrap";
+          metaSpan.style.fontSize = "11px";
+
+          var typeText;
+          if (sec.type === "list") typeText = "리스트";
+          else if (sec.type === "highlight") typeText = "강조";
+          else typeText = "텍스트";
+
+          var typeSpan = document.createElement("span");
+          typeSpan.className = "section-type";
+          typeSpan.textContent = "유형: " + typeText;
+          metaSpan.appendChild(typeSpan);
+
+          if (sec.navLabel && sec.navLabel.trim()) {
+            var navSpan = document.createElement("span");
+            navSpan.className = "section-type";
+            navSpan.textContent = "메뉴: " + sec.navLabel.trim();
+            metaSpan.appendChild(navSpan);
+          }
+
+          left.appendChild(metaSpan);
+
+          var actions = document.createElement("div");
+          actions.className = "section-actions";
+
+          var editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn ghost small";
+          editBtn.textContent = "편집";
+          editBtn.addEventListener("click", function () {
+            loadSectionToForm(idx);
+          });
+
+          var dupBtn = document.createElement("button");
+          dupBtn.type = "button";
+          dupBtn.className = "btn ghost small";
+          dupBtn.textContent = "복사";
+          dupBtn.addEventListener("click", function () {
+            duplicateSection(idx);
+          });
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn ghost small";
+          delBtn.textContent = "삭제";
+          delBtn.addEventListener("click", function () {
+            deleteSection(idx);
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(dupBtn);
+          actions.appendChild(delBtn);
+
+          item.appendChild(left);
+          item.appendChild(actions);
+          sectionList.appendChild(item);
+        });
+      }
+
+      function loadSectionToForm(index) {
+        if (!state.sections || index < 0 || index >= state.sections.length) return;
+        var sec = state.sections[index];
+        editingSectionIndex = index;
+        navLabelInput.value = sec.navLabel || "";
+        sectionTitleInput.value = sec.title || "";
+        sectionTypeInput.value = sec.type || "text";
+        sectionBodyInput.value = sec.body || "";
+        setStatusValidation("선택한 섹션을 편집 중입니다. 수정 후 [현재 섹션 추가/업데이트]를 눌러 저장하세요.", "ok");
+      }
+
+      function duplicateSection(index) {
+        if (!state.sections || index < 0 || index >= state.sections.length) return;
+        var sec = state.sections[index];
+        var copied = {
+          title: sec.title + " (복사본)",
+          body: sec.body,
+          type: sec.type,
+          navLabel: sec.navLabel
+        };
+        state.sections.splice(index + 1, 0, copied);
+        renderSectionList();
+        saveState();
+        updatePreview();
+        setStatusValidation("섹션이 복사되어 바로 아래에 추가되었습니다.", "ok");
+      }
+
+      function deleteSection(index) {
+        if (!state.sections || index < 0 || index >= state.sections.length) return;
+        state.sections.splice(index, 1);
+        if (editingSectionIndex === index) {
+          editingSectionIndex = null;
+          clearSectionForm(true);
+        }
+        renderSectionList();
+        saveState();
+        updatePreview();
+        validateBasics();
+      }
+
+      /**
+       * 미리보기 갱신
+       */
+      function updatePreview() {
+        syncFormToState();
+
+        var title = state.siteTitle && state.siteTitle.trim();
+        var subtitle = state.siteSubtitle && state.siteSubtitle.trim();
+        var theme = getThemeColors(state.themeColor || "blue");
+
+        var url = buildPreviewUrl(state.siteId || "");
+        previewUrlEl.textContent = url;
+
+        var siteTitleEl = previewBodyEl.querySelector(".preview-site-title");
+        var siteSubtitleEl = previewBodyEl.querySelector(".preview-site-subtitle");
+
+        siteTitleEl.textContent = title || "서브 사이트 제목을 입력해 주세요.";
+        siteSubtitleEl.textContent = subtitle || "한 줄 설명을 입력하면 이곳에 표시됩니다.";
+
+        var previewOuter = previewBodyEl.parentElement;
+        if (previewOuter && previewOuter.querySelector(".preview-topbar")) {
+          var topbar = previewOuter.querySelector(".preview-topbar");
+          topbar.style.background = "linear-gradient(to right," + theme.headerStart + "," + theme.headerEnd + ")";
+        }
+
+        while (previewNavEl.firstChild) {
+          previewNavEl.removeChild(previewNavEl.firstChild);
+        }
+        while (previewSectionsEl.firstChild) {
+          previewSectionsEl.removeChild(previewSectionsEl.firstChild);
+        }
+
+        var sections = state.sections || [];
+        if (sections.length) {
+          sections.forEach(function (sec, idx) {
+            var menuLabel = (sec.navLabel && sec.navLabel.trim())
+              ? sec.navLabel.trim()
+              : sec.title || ("섹션 " + (idx + 1));
+
+            // 내비게이션
+            var navPill = document.createElement("div");
+            navPill.className = "preview-nav-pill";
+            navPill.textContent = menuLabel;
+            previewNavEl.appendChild(navPill);
+
+            // 섹션
+            var secCard = document.createElement("div");
+            secCard.className = "preview-section";
+
+            var titleEl = document.createElement("div");
+            titleEl.className = "preview-section-title";
+            titleEl.textContent = sec.title || menuLabel;
+            secCard.appendChild(titleEl);
+
+            var bodyEl = document.createElement("div");
+            bodyEl.className = "preview-section-body";
+
+            var bodyText = sec.body || "";
+            var lines = bodyText.split(/\r?\n/);
+
+            if (sec.type === "list") {
+              var ul = document.createElement("ul");
+              lines.forEach(function (line) {
+                var trimmed = line.trim();
+                if (!trimmed) return;
+                var li = document.createElement("li");
+                li.textContent = trimmed.replace(/^[-·•]\s*/, "");
+                ul.appendChild(li);
+              });
+              if (!ul.children.length) {
+                bodyEl.textContent = "리스트 항목이 없습니다. 한 줄에 하나씩 내용을 입력해 주세요.";
+              } else {
+                bodyEl.appendChild(ul);
+              }
+            } else {
+              var p = document.createElement("p");
+              p.textContent = bodyText;
+              bodyEl.appendChild(p);
+            }
+
+            if (sec.type === "highlight") {
+              secCard.style.border = "1px solid rgba(59,130,246,0.6)";
+              secCard.style.background = "linear-gradient(to right, rgba(59,130,246,0.06), rgba(255,255,255,0.98))";
+            }
+
+            secCard.appendChild(bodyEl);
+            previewSectionsEl.appendChild(secCard);
+          });
+        } else {
+          var sampleSec = document.createElement("div");
+          sampleSec.className = "preview-section";
+          var sampleTitle = document.createElement("div");
+          sampleTitle.className = "preview-section-title";
+          sampleTitle.textContent = "샘플 섹션";
+          var sampleBody = document.createElement("div");
+          sampleBody.className = "preview-section-body";
+          sampleBody.textContent = "섹션을 하나 이상 추가하면 이 영역에 실제 서브 웹사이트와 비슷한 구성이 표시됩니다.";
+          sampleSec.appendChild(sampleTitle);
+          sampleSec.appendChild(sampleBody);
+          previewSectionsEl.appendChild(sampleSec);
+        }
+
+        var footerText = state.footerNote && state.footerNote.trim()
+          ? state.footerNote.trim()
+          : "본 페이지는 월드산업정보센터(WIC)에서 제공하는 예시 서브 웹사이트입니다.";
+        previewFooterEl.innerHTML = "";
+        var leftSpan = document.createElement("span");
+        leftSpan.innerHTML = "<strong>언어:</strong> " + formatLanguageLabel(state.siteLanguage) + " (표시용)";
+        var rightSpan = document.createElement("span");
+        rightSpan.textContent = footerText;
+        previewFooterEl.appendChild(leftSpan);
+        previewFooterEl.appendChild(rightSpan);
+      }
+
+      /**
+       * 유효성 점검
+       */
+      function validateBasics() {
+        var messages = [];
+        if (!state.siteId || !state.siteId.trim()) {
+          messages.push("사이트 ID");
+        }
+        if (!state.siteTitle || !state.siteTitle.trim()) {
+          messages.push("사이트 제목");
+        }
+        if (!state.sections || !state.sections.length) {
+          setStatusValidation("섹션이 하나도 없습니다. 최소 1개의 섹션을 추가해야 HTML 코드 생성이 의미 있습니다.", "warn");
+          return false;
+        }
+        if (messages.length) {
+          setStatusValidation("기본 설정이 부족합니다: " + messages.join(", "), "warn");
+          return false;
+        }
+        setStatusValidation("기본 설정이 준비되었습니다. [HTML 코드 생성]을 눌러 index.html 을 만들 수 있습니다.", "ok");
+        return true;
+      }
+
+      /**
+       * 코드 생성
+       */
+      function handleGenerateCode() {
+        syncFormToState();
+        var valid = validateBasics();
+        if (!valid) {
+          return;
+        }
+        var html = buildExportHtml(state);
+        exportCodeArea.value = html;
+        copyCodeBtn.disabled = false;
+        downloadCodeBtn.disabled = false;
+        setStatusSave("코드 생성 완료 · " + nowTimeString(), "ok");
+      }
+
+      function handleCopyCode() {
+        var text = exportCodeArea.value || "";
+        if (!text) {
+          setStatusValidation("복사할 코드가 없습니다. 먼저 [HTML 코드 생성]을 눌러 주세요.", "warn");
+          return;
+        }
+        try {
+          navigator.clipboard.writeText(text).then(function () {
+            setStatusValidation("HTML 코드가 클립보드로 복사되었습니다.", "ok");
+          })["catch"](function () {
+            setStatusValidation("클립보드 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.", "warn");
+          });
+        } catch (e) {
+          setStatusValidation("클립보드 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.", "warn");
+        }
+      }
+
+      function handleDownloadCode() {
+        var text = exportCodeArea.value || "";
+        if (!text) {
+          setStatusValidation("다운로드할 코드가 없습니다. 먼저 [HTML 코드 생성]을 눌러 주세요.", "warn");
+          return;
+        }
+        var blob = new Blob([text], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var fileNameId = state.siteId && state.siteId.trim() ? state.siteId.trim() : "wic-subsite";
+        a.href = url;
+        a.download = fileNameId + ".index.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatusValidation("HTML 파일 다운로드가 시작되었습니다.", "ok");
+      }
+
+      function buildExportHtml(currentState) {
+        var s = deepClone(currentState);
+        var theme = getThemeColors(s.themeColor || "blue");
+        var langAttr = (s.siteLanguage === "en" || s.siteLanguage === "ja") ? s.siteLanguage : "ko";
+
+        var title = (s.siteTitle && s.siteTitle.trim()) || "WIC 서브 웹사이트";
+        var subtitle = s.siteSubtitle && s.siteSubtitle.trim()
+          ? s.siteSubtitle.trim()
+          : "";
+
+        var footerNoteTxt = s.footerNote && s.footerNote.trim()
+          ? s.footerNote.trim()
+          : "본 페이지는 월드산업정보센터(WIC)에서 제공하는 안내용 서브 웹사이트입니다.";
+
+        var sectionsHtml = "";
+        var navHtml = "";
+
+        (s.sections || []).forEach(function (sec, idx) {
+          var safeTitle = sanitizeString(sec.title || "");
+          var safeBody = sanitizeString(sec.body || "");
+          var menuLabel = (sec.navLabel && sec.navLabel.trim())
+            ? sanitizeString(sec.navLabel.trim())
+            : safeTitle || ("섹션 " + (idx + 1));
+          var sectionId = "section-" + (idx + 1);
+
+          navHtml += [
+            '          <a href="#' + sectionId + '" class="nav-pill">',
+            '            ' + escapeHtml(menuLabel),
+            "          </a>"
+          ].join("\n") + "\n";
+
+          var bodyHtml = "";
+          if (sec.type === "list") {
+            var lines = safeBody.split(/\r?\n/);
+            var items = "";
+            lines.forEach(function (line) {
+              var trimmed = line.trim();
+              if (!trimmed) return;
+              trimmed = trimmed.replace(/^[-·•]\s*/, "");
+              items += "            <li>" + escapeHtml(trimmed) + "</li>\n";
+            });
+            if (!items) {
+              bodyHtml = "          <p class=\"sec-text\">리스트 항목이 없습니다. 한 줄에 하나씩 내용을 입력해 주세요.</p>";
+            } else {
+              bodyHtml = "          <ul>\n" + items + "          </ul>";
+            }
+          } else {
+            var paragraphs = safeBody.split(/\n{2,}/);
+            if (paragraphs.length === 1) {
+              bodyHtml = "          <p class=\"sec-text\">" + escapeHtml(paragraphs[0]) + "</p>";
+            } else {
+              var joined = "";
+              paragraphs.forEach(function (p) {
+                var trimmed = p.trim();
+                if (!trimmed) return;
+                joined += "          <p class=\"sec-text\">" + escapeHtml(trimmed) + "</p>\n";
+              });
+              bodyHtml = joined || "          <p class=\"sec-text\">" + escapeHtml(safeBody) + "</p>";
+            }
+          }
+
+          var highlightClass = (sec.type === "highlight") ? " sec-highlight" : "";
+
+          sectionsHtml += [
+            '        <section id="' + sectionId + '" class="section' + highlightClass + '">',
+            '          <h2 class="section-title">' + escapeHtml(safeTitle || menuLabel) + "</h2>",
+            bodyHtml,
+            "        </section>"
+          ].join("\n") + "\n";
+        });
+
+        if (!sectionsHtml) {
+          sectionsHtml = [
+            '        <section class="section">',
+            '          <h2 class="section-title">샘플 섹션</h2>',
+            '          <p class="sec-text">섹션을 하나 이상 추가하면 이 영역에 실제 서브 웹사이트와 비슷한 구성이 표시됩니다.</p>',
+            "        </section>"
+          ].join("\n");
+        }
+
+        var layoutClass = s.layoutStyle === "sections" ? "layout-sections" : "layout-single";
+
+        var doc =
+          "<!DOCTYPE html>\n" +
+          '<html lang="' + langAttr + '">\n' +
+          "<head>\n" +
+          '  <meta charset="UTF-8" />\n' +
+          "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
+          "  <title>" + escapeHtml(title) + "</title>\n" +
+          "  <style>\n" +
+          "    :root {\n" +
+          "      --header-start: " + theme.headerStart + ";\n" +
+          "      --header-end: " + theme.headerEnd + ";\n" +
+          "      --button-bg: " + theme.buttonBg + ";\n" +
+          "      --bg-main: #f5f7fb;\n" +
+          "      --bg-card: #ffffff;\n" +
+          "      --text-main: #111827;\n" +
+          "      --text-muted: #6b7280;\n" +
+          "      --border-soft: #d4d4d8;\n" +
+          "      --radius-lg: 16px;\n" +
+          "      --radius-md: 10px;\n" +
+          "      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.18);\n" +
+          "      --font-main: system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n" +
+          "    }\n" +
+          "    * { box-sizing: border-box; }\n" +
+          "    html, body {\n" +
+          "      margin: 0;\n" +
+          "      padding: 0;\n" +
+          "      font-family: var(--font-main);\n" +
+          "      background-color: var(--bg-main);\n" +
+          "      color: var(--text-main);\n" +
+          "    }\n" +
+          "    body {\n" +
+          "      min-height: 100vh;\n" +
+          "      display: flex;\n" +
+          "      align-items: stretch;\n" +
+          "      justify-content: center;\n" +
+          "    }\n" +
+          "    .page {\n" +
+          "      width: 100%;\n" +
+          "      max-width: 1100px;\n" +
+          "      margin: 18px 16px 28px;\n" +
+          "      background: radial-gradient(circle at top left, #e0edff, #ffffff);\n" +
+          "      border-radius: var(--radius-lg);\n" +
+          "      box-shadow: var(--shadow-soft);\n" +
+          "      border: 1px solid rgba(148, 163, 184, 0.6);\n" +
+          "      overflow: hidden;\n" +
+          "      display: flex;\n" +
+          "      flex-direction: column;\n" +
+          "    }\n" +
+          "    .page-inner {\n" +
+          "      display: flex;\n" +
+          "      flex-direction: column;\n" +
+          "      min-height: 0;\n" +
+          "    }\n" +
+          "    .header {\n" +
+          "      padding: 16px 20px 18px;\n" +
+          "      background: linear-gradient(to right, var(--header-start), var(--header-end));\n" +
+          "      color: #e5e7eb;\n" +
+          "    }\n" +
+          "    .header-title {\n" +
+          "      font-size: 20px;\n" +
+          "      font-weight: 700;\n" +
+          "      letter-spacing: -0.03em;\n" +
+          "      margin: 0 0 4px;\n" +
+          "    }\n" +
+          "    .header-subtitle {\n" +
+          "      font-size: 13px;\n" +
+          "      opacity: 0.9;\n" +
+          "      margin: 0;\n" +
+          "    }\n" +
+          "    .header-meta {\n" +
+          "      margin-top: 8px;\n" +
+          "      font-size: 11px;\n" +
+          "      opacity: 0.9;\n" +
+          "      display: flex;\n" +
+          "      flex-wrap: wrap;\n" +
+          "      gap: 8px;\n" +
+          "    }\n" +
+          "    .header-chip {\n" +
+          "      border-radius: 999px;\n" +
+          "      padding: 2px 8px;\n" +
+          "      background-color: rgba(15, 23, 42, 0.35);\n" +
+          "      display: inline-flex;\n" +
+          "      align-items: center;\n" +
+          "      gap: 4px;\n" +
+          "    }\n" +
+          "    .main {\n" +
+          "      padding: 16px 18px 20px;\n" +
+          "      background: radial-gradient(circle at top, #e5edff, #ffffff 45%, #e5e7eb 140%);\n" +
+          "      flex: 1 1 auto;\n" +
+          "      min-height: 0;\n" +
+          "    }\n" +
+          "    .main-card {\n" +
+          "      border-radius: var(--radius-md);\n" +
+          "      background-color: rgba(255, 255, 255, 0.96);\n" +
+          "      border: 1px solid rgba(148, 163, 184, 0.7);\n" +
+          "      padding: 14px 14px 16px;\n" +
+          "      max-height: calc(100vh - 130px);\n" +
+          "      overflow: auto;\n" +
+          "    }\n" +
+          "    .layout-single .main-card {\n" +
+          "      max-height: none;\n" +
+          "    }\n" +
+          "    .nav-row {\n" +
+          "      display: flex;\n" +
+          "      flex-wrap: wrap;\n" +
+          "      gap: 8px;\n" +
+          "      margin-bottom: 10px;\n" +
+          "    }\n" +
+          "    .nav-pill {\n" +
+          "      display: inline-flex;\n" +
+          "      align-items: center;\n" +
+          "      justify-content: center;\n" +
+          "      padding: 4px 10px;\n" +
+          "      border-radius: 999px;\n" +
+          "      border: 1px solid rgba(148, 163, 184, 0.9);\n" +
+          "      font-size: 11px;\n" +
+          "      color: #111827;\n" +
+          "      background-color: rgba(249, 250, 251, 0.95);\n" +
+          "      text-decoration: none;\n" +
+          "    }\n" +
+          "    .nav-pill:hover {\n" +
+          "      background-color: rgba(219, 234, 254, 0.96);\n" +
+          "      border-color: rgba(59, 130, 246, 0.8);\n" +
+          "    }\n" +
+          "    .section {\n" +
+          "      border-radius: 14px;\n" +
+          "      border: 1px solid rgba(148, 163, 184, 0.8);\n" +
+          "      background-color: rgba(255, 255, 255, 0.98);\n" +
+          "      padding: 10px 11px 11px;\n" +
+          "      margin-top: 10px;\n" +
+          "    }\n" +
+          "    .section-title {\n" +
+          "      font-size: 14px;\n" +
+          "      margin: 0 0 4px;\n" +
+          "    }\n" +
+          "    .sec-text {\n" +
+          "      font-size: 12px;\n" +
+          "      color: var(--text-muted);\n" +
+          "      line-height: 1.5;\n" +
+          "      margin: 2px 0;\n" +
+          "    }\n" +
+          "    .section ul {\n" +
+          "      padding-left: 18px;\n" +
+          "      margin: 4px 0 0;\n" +
+          "      font-size: 12px;\n" +
+          "      color: var(--text-muted);\n" +
+          "    }\n" +
+          "    .section li {\n" +
+          "      margin-bottom: 3px;\n" +
+          "    }\n" +
+          "    .sec-highlight {\n" +
+          "      border-color: rgba(59, 130, 246, 0.85);\n" +
+          "      background: linear-gradient(to right, rgba(59, 130, 246, 0.07), rgba(255, 255, 255, 0.98));\n" +
+          "    }\n" +
+          "    .footer {\n" +
+          "      padding: 8px 16px 11px;\n" +
+          "      border-top: 1px solid rgba(148, 163, 184, 0.6);\n" +
+          "      background-color: #f9fafb;\n" +
+          "      font-size: 11px;\n" +
+          "      color: var(--text-muted);\n" +
+          "      display: flex;\n" +
+          "      justify-content: space-between;\n" +
+          "      gap: 10px;\n" +
+          "      flex-wrap: wrap;\n" +
+          "    }\n" +
+          "    .footer strong {\n" +
+          "      color: #4b5563;\n" +
+          "    }\n" +
+          "    .cta-row {\n" "      margin-top: 8px;\n" +
+          "      display: flex;\n" +
+          "      flex-wrap: wrap;\n" +
+          "      gap: 6px;\n" +
+          "    }\n" +
+          "    .cta-btn {\n" +
+          "      display: inline-flex;\n" +
+          "      align-items: center;\n" +
+          "      justify-content: center;\n" +
+          "      padding: 5px 11px;\n" +
+          "      border-radius: 999px;\n" +
+          "      border: none;\n" +
+          "      background-color: var(--button-bg);\n" +
+          "      color: #ffffff;\n" +
+          "      font-size: 11px;\n" +
+          "      font-weight: 600;\n" +
+          "      cursor: pointer;\n" +
+          "    }\n" +
+          "    .cta-btn.secondary {\n" +
+          "      background-color: #ffffff;\n" +
+          "      color: var(--text-main);\n" +
+          "      border: 1px solid rgba(148, 163, 184, 0.8);\n" +
+          "    }\n" +
+          "    .cta-btn:hover {\n" +
+          "      filter: brightness(0.96);\n" +
+          "    }\n" +
+          "    @media (max-width: 768px) {\n" +
+          "      .main-card {\n" +
+          "        max-height: none;\n" +
+          "      }\n" +
+          "    }\n" +
+          "  </style>\n" +
+          "</head>\n" +
+          "<body>\n" +
+          "  <div class=\"page\">\n" +
+          "    <div class=\"page-inner " + layoutClass + "\">\n" +
+          "      <header class=\"header\">\n" +
+          "        <h1 class=\"header-title\">" + escapeHtml(title) + "</h1>\n" +
+          (subtitle
+            ? "        <p class=\"header-subtitle\">" + escapeHtml(subtitle) + "</p>\n"
+            : "") +
+          "        <div class=\"header-meta\">\n" +
+          "          <span class=\"header-chip\">언어: " + formatLanguageLabel(s.siteLanguage) + "</span>\n" +
+          "          <span class=\"header-chip\">Local-only · Static HTML</span>\n" +
+          "        </div>\n" +
+          "      </header>\n" +
+          "      <main class=\"main\">\n" +
+          "        <div class=\"main-card\">\n" +
+          "          <nav class=\"nav-row\">\n" +
+          (navHtml || "            <!-- 섹션을 추가하면 내비게이션이 표시됩니다. -->\n") +
+          "          </nav>\n" +
+          "          <div class=\"cta-row\">\n" +
+          "            <button type=\"button\" class=\"cta-btn\">문의하기</button>\n" +
+          "            <button type=\"button\" class=\"cta-btn secondary\">자료 목록 보기</button>\n" +
+          "          </div>\n" +
+          sectionsHtml +
+          "        </div>\n" +
+          "      </main>\n" +
+          "      <footer class=\"footer\">\n" +
+          "        <span><strong>WIC 서브 웹사이트</strong> · 정적 HTML 기반 안내 페이지</span>\n" +
+          "        <span>" + escapeHtml(footerNoteTxt) + "</span>\n" +
+          "      </footer>\n" +
+          "    </div>\n" +
+          "  </div>\n" +
+          "</body>\n" +
+          "</html>\n";
+
+        return doc;
+      }
+
+      function escapeHtml(str) {
+        if (typeof str !== "string") return "";
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /**
+       * 초기화
+       */
+      function init() {
+        setStatusSave("초기화 중...", "warn");
+        setStatusValidation("기본 설정 점검 대기 중", "ok");
+        loadState();
+        applyStateToForm();
+        attachFormListeners();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
