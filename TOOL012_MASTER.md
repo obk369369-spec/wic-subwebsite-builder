@@ -1,7 +1,7 @@
 # TOOL012 MASTER — 12번 서브 웹사이트 제작
 
 상태: ACTIVE / TOOL-SPECIFIC SINGLE SOURCE
-현재 배포상태: BLOCKED_EXTERNAL(PAGES_NOT_ENABLED)
+현재 배포상태: COMPLETE / REMOTE_VERIFIED
 기준일: 2026-08-30
 
 이 문서는 12번 도구 고유 규칙만 보관한다. WIC 공통 운영규칙은 중앙 글로벌 원본을 우선하며 공통 규칙을 중복 복제하지 않는다.
@@ -59,11 +59,17 @@
 - 자료/PDF 후단: 입력한 HTTPS 자료·PDF URL을 실제 링크로 연결하며, 값이 없으면 죽은 버튼을 만들지 않는다.
 - 실제 데이터 연결: 현재 정적 입력/섹션 데이터만 사용하며 외부 DB·API는 `NOT_CONNECTED`다.
 - 메일 서버 전송: 서버 발송이 아니라 사용자의 메일 앱을 여는 `mailto:` 연결이다.
-- 배포/실사용: 기존 repo Pages 활성화 전까지 `BLOCKED_EXTERNAL(PAGES_NOT_ENABLED)`를 유지한다.
+- 배포/실사용: GitHub Actions Pages 공개 배포와 공개 FIRST_VALIDATION을 완료했다.
 
 ## 10. 변경범위 FIRST_VALIDATION
 - 대상 runtime commit: `aa9cc2e89726a4b388b148067f6dc4be40a0599e`
 - 실제 브라우저 결과: 문의 이메일 → `mailto:`, 자료/PDF → HTTPS 링크 생성 PASS.
 - 기존 동작 없는 CTA button 미생성 PASS, console error 0.
 - 검증 범위는 CTA 연결 변경분 1회이며 기존 기능은 SKIP_REUSE했다.
-- 공개 배포 검증은 Pages 활성화 후 1회가 남아 있다.
+- 공개 배포 FIRST_VALIDATION PASS: run `33310342582`, 공개 URL `https://obk369369-spec.github.io/12-wic-subwebsite-builder/`, console error 0.
+
+## 11. 자동 배포 정본
+- `.github/workflows/pages.yml`이 `public/` artifact를 자동 배포한다.
+- workflow commit: `ef46873734818bf8956a7b89c41cd69d15761e9f`.
+- evidence commit: `11bac27ed8a7f594c6e965d5c534c0c6e422b987`.
+- TOOL012 = COMPLETE / REMOTE_VERIFIED / SKIP_REUSE.
