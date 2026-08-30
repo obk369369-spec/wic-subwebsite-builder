@@ -620,6 +620,19 @@
           </div>
         </div>
 
+        <div class="field-row">
+          <div class="field">
+            <label for="inquiryTarget">문의 이메일 또는 HTTPS URL<span class="req">*</span></label>
+            <input id="inquiryTarget" type="text" placeholder="예: sales@example.com 또는 https://example.com/contact" />
+            <small>생성된 사이트의 [문의하기]가 실제 메일 또는 문의 페이지로 연결됩니다.</small>
+          </div>
+          <div class="field">
+            <label for="resourceUrl">자료·PDF HTTPS URL</label>
+            <input id="resourceUrl" type="text" placeholder="예: https://example.com/catalog.pdf" />
+            <small>비워두면 자료 버튼을 만들지 않습니다. DB/API 업로드 기능은 포함하지 않습니다.</small>
+          </div>
+        </div>
+
         <div class="divider"></div>
 
         <h2><span class="step">②</span> 메뉴·섹션 구성</h2>
@@ -774,6 +787,8 @@
         themeColor: "blue",
         layoutStyle: "single",
         footerNote: "",
+        inquiryTarget: "",
+        resourceUrl: "",
         sections: [],
         lastSavedAt: null
       };
@@ -791,6 +806,8 @@
       var themeColorSelect = document.getElementById("themeColor");
       var layoutStyleSelect = document.getElementById("layoutStyle");
       var footerNoteInput = document.getElementById("footerNote");
+      var inquiryTargetInput = document.getElementById("inquiryTarget");
+      var resourceUrlInput = document.getElementById("resourceUrl");
 
       var navLabelInput = document.getElementById("navLabelInput");
       var sectionTitleInput = document.getElementById("sectionTitleInput");
@@ -907,6 +924,15 @@
         };
       }
 
+      function normalizeActionUrl(value, allowEmail) {
+        var trimmed = sanitizeString(value || "").trim();
+        if (!trimmed) return "";
+        if (allowEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return "mailto:" + trimmed;
+        if (/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:[/?#].*)?$/i.test(trimmed)) return trimmed;
+        if (allowEmail && /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return trimmed;
+        return "";
+      }
+
       function formatLanguageLabel(lang) {
         if (lang === "en") return "영어";
         if (lang === "ja") return "일본어";
@@ -957,6 +983,8 @@
         themeColorSelect.value = state.themeColor || "blue";
         layoutStyleSelect.value = state.layoutStyle || "single";
         footerNoteInput.value = state.footerNote || "";
+        inquiryTargetInput.value = state.inquiryTarget || "";
+        resourceUrlInput.value = state.resourceUrl || "";
         renderSectionList();
         updatePreview();
         if (state.lastSavedAt) {
@@ -975,6 +1003,8 @@
         state.themeColor = themeColorSelect.value || "blue";
         state.layoutStyle = layoutStyleSelect.value || "single";
         state.footerNote = sanitizeString(footerNoteInput.value);
+        state.inquiryTarget = sanitizeString(inquiryTargetInput.value);
+        state.resourceUrl = sanitizeString(resourceUrlInput.value);
       }
 
       /**
@@ -982,7 +1012,7 @@
        */
       function attachFormListeners() {
         [siteIdInput, siteLanguageSelect, siteTitleInput, siteSubtitleInput,
-          themeColorSelect, layoutStyleSelect, footerNoteInput
+          themeColorSelect, layoutStyleSelect, footerNoteInput, inquiryTargetInput, resourceUrlInput
         ].forEach(function (el) {
           el.addEventListener("input", handleFormChange);
           el.addEventListener("change", handleFormChange);
@@ -1319,6 +1349,12 @@
         if (!state.siteTitle || !state.siteTitle.trim()) {
           messages.push("사이트 제목");
         }
+        if (!normalizeActionUrl(state.inquiryTarget, true)) {
+          messages.push("유효한 문의 이메일/HTTPS URL");
+        }
+        if (state.resourceUrl && !normalizeActionUrl(state.resourceUrl, false)) {
+          messages.push("유효한 자료·PDF HTTPS URL");
+        }
         if (!state.sections || !state.sections.length) {
           setStatusValidation("섹션이 하나도 없습니다. 최소 1개의 섹션을 추가해야 HTML 코드 생성이 의미 있습니다.", "warn");
           return false;
@@ -1396,6 +1432,12 @@
         var footerNoteTxt = s.footerNote && s.footerNote.trim()
           ? s.footerNote.trim()
           : "본 페이지는 월드산업정보센터(WIC)에서 제공하는 안내용 서브 웹사이트입니다.";
+        var inquiryUrl = normalizeActionUrl(s.inquiryTarget, true);
+        var resourceUrl = normalizeActionUrl(s.resourceUrl, false);
+        var ctaHtml = "            <a href=\"" + escapeHtml(inquiryUrl) + "\" class=\"cta-btn\">문의하기</a>\n";
+        if (resourceUrl) {
+          ctaHtml += "            <a href=\"" + escapeHtml(resourceUrl) + "\" class=\"cta-btn secondary\" target=\"_blank\" rel=\"noopener noreferrer\">자료·PDF 보기</a>\n";
+        }
 
         var sectionsHtml = "";
         var navHtml = "";
@@ -1686,8 +1728,7 @@
           (navHtml || "            <!-- 섹션을 추가하면 내비게이션이 표시됩니다. -->\n") +
           "          </nav>\n" +
           "          <div class=\"cta-row\">\n" +
-          "            <button type=\"button\" class=\"cta-btn\">문의하기</button>\n" +
-          "            <button type=\"button\" class=\"cta-btn secondary\">자료 목록 보기</button>\n" +
+          ctaHtml +
           "          </div>\n" +
           sectionsHtml +
           "        </div>\n" +
