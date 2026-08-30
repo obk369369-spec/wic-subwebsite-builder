@@ -60,3 +60,10 @@
 - 실제 데이터 연결: 현재 정적 입력/섹션 데이터만 사용하며 외부 DB·API는 `NOT_CONNECTED`다.
 - 메일 서버 전송: 서버 발송이 아니라 사용자의 메일 앱을 여는 `mailto:` 연결이다.
 - 배포/실사용: 기존 repo Pages 활성화 전까지 `BLOCKED_EXTERNAL(PAGES_NOT_ENABLED)`를 유지한다.
+
+## 10. 변경범위 FIRST_VALIDATION
+- 대상 runtime commit: `aa9cc2e89726a4b388b148067f6dc4be40a0599e`
+- 실제 브라우저 결과: 문의 이메일 → `mailto:`, 자료/PDF → HTTPS 링크 생성 PASS.
+- 기존 동작 없는 CTA button 미생성 PASS, console error 0.
+- 검증 범위는 CTA 연결 변경분 1회이며 기존 기능은 SKIP_REUSE했다.
+- 공개 배포 검증은 Pages 활성화 후 1회가 남아 있다.
